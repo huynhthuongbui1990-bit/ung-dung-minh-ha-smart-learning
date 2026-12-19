@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Minh Hạ Smart Learning</title>
+  <meta name="claude:search" content="Ứng dụng học tập tương tác ôn thi cuối học kỳ I lớp 5: bài học 6 bước, ngân hàng câu hỏi Toán và Tiếng Việt, thi thử có chấm điểm, flashcard, sổ tay câu sai, huy hiệu và hộp quà lời nhắn của mẹ. Giao diện pastel hồng, tím, xanh mint với linh vật cú mèo, tối ưu cho iPad. Còn gọi là app ôn tập tiểu học, PWA học ngoại tuyến.">
+  <meta name="description" content="Ứng dụng ôn tập lớp 5 – học kỳ I dành cho bé Minh Hạ. Mỗi ngày tiến bộ một chút – Mẹ luôn tự hào về con!">
+  <meta name="theme-color" content="#f7d6e6">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Minh Hạ">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#/"><img src="icons/icon-192.png" alt="" width="36" height="36"><span>Minh Hạ <b>Smart Learning</b></span></a>
+    <div class="top-actions">
+      <a id="starBadge" class="stars" href="#/badges" aria-label="Ngôi sao">⭐ <b id="starCount">0</b></a>
+      <button id="soundBtn" class="icon-btn" aria-label="Bật/tắt âm thanh">🔊</button>
+      <a class="icon-btn" href="#/help" aria-label="Hướng dẫn">❔</a>
+      <a class="icon-btn" href="#/parent" aria-label="Góc của mẹ">👩</a>
+    </div>
+  </header>
+  <main id="main"><noscript>Ứng dụng cần bật JavaScript.</noscript></main>
+  <nav class="tabbar">
+    <a href="#/" data-k="home"><span>🏠</span>Trang chủ</a>
+    <a href="#/learn" data-k="learn"><span>📚</span>Học bài</a>
+    <a href="#/exam" data-k="exam"><span>📝</span>Thi thử</a>
+    <a href="#/review" data-k="review"><span>🧠</span>Ôn tập</a>
+    <a href="#/badges" data-k="badges"><span>🏅</span>Thành tích</a>
+    <a href="#/progress" data-k="progress"><span>📈</span>Tiến độ</a>
+  </nav>
+  <script src="data/config.js"></script>
+  <script src="data/bank-toan.js"></script>
+  <script src="data/bank-tieng-viet.js"></script>
+  <script src="data/lessons-toan.js"></script>
+  <script src="data/lessons-tieng-viet.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/questions.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
