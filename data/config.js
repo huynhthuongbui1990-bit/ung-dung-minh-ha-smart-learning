@@ -1,6 +1,6 @@
 // Cấu hình môn học, huy hiệu, lời nhắn mặc định của mẹ Thương.
 window.MH = window.MH || {};
-MH.APP_VERSION = '1.2.0';
+MH.APP_VERSION = '1.3.0';
 // Bộ sách thống nhất toàn quốc từ năm học 2026–2027
 MH.textbook = 'Kết nối tri thức với cuộc sống (NXB Giáo dục Việt Nam)';
 // Lịch kiểm tra định kì cuối học kì I – Khối 5, năm học 2026–2027 (theo thông báo của nhà trường).
@@ -18,7 +18,7 @@ MH.subjects = [
   { id: 'kh', name: 'Khoa học', icon: '🔬', color: 'mint', status: 'ready', slots: [1, 9, 11, 14], note: 'Bài 1, 9, 11, 14 · 80 câu hỏi' },
   { id: 'lsdl', name: 'Lịch sử – Địa lí', icon: '🗺️', color: 'sky', status: 'ready', slots: [2, 3, 8, 10], note: 'Bài 2, 3, 8, 10 · 80 câu hỏi' },
   { id: 'cn', name: 'Công nghệ', icon: '🛠️', color: 'cream', status: 'ready', slots: [2, 3, 5, 6], note: 'Bài 2, 3, 5, 6 · 80 câu hỏi' },
-  { id: 'ta', name: 'Tiếng Anh', icon: '🔤', color: 'pink', status: 'empty', slots: [], note: 'Khu vực mở – bổ sung khi có tài liệu' },
+  { id: 'ta', name: 'Tiếng Anh', icon: '🔤', color: 'pink', status: 'ready', slots: [], note: 'English · Maths · Science (song ngữ) · 19 bài · 285 câu hỏi' },
   { id: 'tin', name: 'Tin học', icon: '💻', color: 'sky', status: 'empty', slots: [], note: 'Khu vực mở – bổ sung khi có tài liệu' },
   { id: 'dd', name: 'Đạo đức', icon: '🤝', color: 'mint', status: 'empty', slots: [], note: 'Khu vực mở – bổ sung khi có tài liệu' },
 ];

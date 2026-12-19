@@ -2,10 +2,10 @@
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 const ctx = {}; ctx.window = ctx; vm.createContext(ctx);
-for (const f of ['data/config.js', 'data/bank-toan.js', 'data/bank-tieng-viet.js', 'data/lessons-toan.js', 'data/lessons-tieng-viet.js', 'data/lessons-khac.js', 'data/bank-khac.js'])
+for (const f of ['data/config.js', 'data/bank-toan.js', 'data/bank-tieng-viet.js', 'data/lessons-toan.js', 'data/lessons-tieng-viet.js', 'data/lessons-khac.js', 'data/bank-khac.js', 'data/lessons-ta.js', 'data/bank-ta.js'])
   vm.runInContext(readFileSync(new URL('../' + f, import.meta.url), 'utf8'), ctx, { filename: f });
 const MH = ctx.window.MH;
-const all = [...MH.bankToan, ...MH.bankTV, ...MH.bankKhac];
+const all = [...MH.bankToan, ...MH.bankTV, ...MH.bankKhac, ...MH.bankTA];
 const errs = []; const E = (q, m) => errs.push(`${q.id}: ${m}`);
 const ids = new Set();
 for (const q of all) {
@@ -69,7 +69,14 @@ for (const sb of MH.subjects.filter(x => ['kh', 'lsdl', 'cn'].includes(x.id))) {
   }
 }
 
+// Tiếng Anh (tài liệu cô gửi): mỗi bài 15 câu theo 6/5/4
+for (const l of MH.lessonsTA) {
+  const qs = MH.bankTA.filter(q => q.t === l.id);
+  if (qs.length !== 15 || [1, 2, 3].map(x => qs.filter(q => q.lv === x).length).join() !== '6,5,4') errs.push(l.id + ': cần 15 câu theo 6/5/4, có ' + qs.length + ' (' + [1, 2, 3].map(x => qs.filter(q => q.lv === x).length) + ')');
+  if (!l.src || !l.src.length || !MH.groupsTA.some(g => g.id === l.grp)) errs.push(l.id + ': thiếu nguồn hoặc nhóm');
+}
+for (const q of MH.bankTA) if (q.type === 'mcq' && q.opts.some(o => !o)) errs.push(q.id + ': đáp án rỗng');
 const lv = (b) => [1, 2, 3].map(x => b.filter(q => q.lv === x).length);
-console.log(`Toán ${MH.bankToan.length} câu (NB/KN/VD ${lv(MH.bankToan)}), Tiếng Việt ${MH.bankTV.length} câu (${lv(MH.bankTV)}), KH/LS-ĐL/CN ${MH.bankKhac.length} câu (${lv(MH.bankKhac)}). Tổng ${all.length} câu.`);
+console.log(`Toán ${MH.bankToan.length} câu (NB/KN/VD ${lv(MH.bankToan)}), Tiếng Việt ${MH.bankTV.length} câu (${lv(MH.bankTV)}), KH/LS-ĐL/CN ${MH.bankKhac.length} câu (${lv(MH.bankKhac)}), Tiếng Anh ${MH.bankTA.length} câu (${lv(MH.bankTA)}). Tổng ${all.length} câu.`);
 console.log(`Đã tính lại độc lập ${checked} câu Toán.`);
 if (errs.length) { console.log('LỖI:\n' + errs.join('\n')); process.exit(1); } else console.log('✔ Không phát hiện lỗi dữ liệu.');

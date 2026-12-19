@@ -210,6 +210,21 @@ ok('Bước Luyện tập của bài Khoa học có câu hỏi', (await page.tex
 const nq = await page.evaluate(() => ['kh', 'lsdl', 'cn'].map(s => Store.allQuestions().filter(q => q.s === s && !Store.S.custom.questions.includes(q)).length));
 ok('Mỗi môn KH, LS–ĐL, CN có 80 câu hỏi', nq.join() === '80,80,80', nq.join());
 await page.screenshot({ path: `${SHOT}/16-khoa-hoc-cho-tai-lieu.png` });
+// ---- Tiếng Anh (tài liệu cô gửi) ----
+await page.goto(BASE + '#/subject/ta'); await page.waitForSelector('.lessons');
+const taText = await page.textContent('.topics');
+ok('Tiếng Anh: 3 nhóm English / Maths / Science, 19 bài', ['English – Reading', 'Maths in English', 'Science in English'].every(x => taText.includes(x)) && (await page.locator('.topics .lesson-card').count()) === 19);
+await page.goto(BASE + '#/lesson/en01/1'); await page.waitForSelector('.src-box');
+ok('Bài Reading có truyện The Present và ghi nguồn tài liệu của cô', (await page.textContent('.explore')).includes('Lucy counted down') && (await page.textContent('.src-box')).includes('Tài liệu ôn tập của cô'));
+await page.goto(BASE + '#/lesson/em06/1'); await page.waitForSelector('.visual svg');
+ok('Bài Dual bar chart có biểu đồ', (await page.locator('.visual svg rect').count()) >= 8);
+await page.screenshot({ path: `${SHOT}/17-ta-bar-chart.png` });
+await page.goto(BASE + '#/lesson/en03/4'); await page.waitForSelector('.pq .q-stem');
+ok('Câu Reading có nút mở bài đọc', (await page.locator('.pq details.passage').count()) >= 1);
+ok('Tiếng Anh có 285 câu hỏi', (await page.evaluate(() => Store.allQuestions().filter(q => q.s === 'ta').length)) === 285);
+await page.goto(BASE + '#/exam?s=ta&mode=semester'); await page.waitForSelector('.start'); await page.click('.start'); await page.waitForSelector('.exam-q .q');
+ok('Thi thử Tiếng Anh: đề 20 câu', (await page.locator('.exam-q .mt-item').count()) === 20);
+
 await page.goto(BASE + '#/parent/lich-thi'); await page.waitForSelector('input[data-s=toan]');
 await page.fill('input[data-s=toan]', '2026-12-30'); await page.fill('input[data-s=tv]', '2026-12-31'); await page.click('.pbody .btn.primary');
 await page.waitForSelector('.week');

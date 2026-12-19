@@ -39,10 +39,11 @@
       ...MH.lessonsTV.map(l => ({ ...l, s: 'tv', qTopic: l.id })),
       ...MH.lessonsWriting.map(l => ({ ...l, s: 'tv' })),
       ...(MH.lessonsKhac || []).map(l => ({ ...l, qTopic: l.id })),
+      ...(MH.lessonsTA || []).map(l => ({ ...l, qTopic: l.id })),
     ];
     return base.concat(S.custom.lessons.map(l => ({ ...l, custom: true })));
   }
-  function allQuestions() { return MH.bankToan.concat(MH.bankTV, MH.bankKhac || [], S.custom.questions); }
+  function allQuestions() { return MH.bankToan.concat(MH.bankTV, MH.bankKhac || [], MH.bankTA || [], S.custom.questions); }
   let _qIndex = null, _qLen = -1;
   function qById(id) { const all = allQuestions(); if (!_qIndex || _qLen !== all.length) { _qIndex = new Map(all.map(q => [q.id, q])); _qLen = all.length; } return _qIndex.get(id); }
   function lessonById(id) { return allLessons().find(l => l.id === id); }
@@ -55,10 +56,11 @@
     if (sid === 'toan') return MH.topicsToan;
     if (sid === 'tv') return MH.topicsTV;
     const groups = [];
+    if (sid === 'ta' && MH.lessonsTA) MH.groupsTA.forEach(g => groups.push({ id: 'ta-' + g.id, name: g.name, lessons: MH.lessonsTA.filter(l => l.grp === g.id).map(l => l.id) }));
     const built = (MH.lessonsKhac || []).filter(l => l.s === sid).sort((a, b) => a.slot - b.slot);
     if (built.length) groups.push({ id: sid + '-sgk', name: 'Bài ôn tập theo yêu cầu của cô giáo', lessons: built.map(l => l.id) });
     const ls = S.custom.lessons.filter(l => l.s === sid);
-    if (ls.length) groups.push({ id: sid + '-all', name: built.length ? 'Bài mẹ nhập thêm' : 'Bài học', lessons: ls.map(l => l.id) });
+    if (ls.length) groups.push({ id: sid + '-all', name: groups.length ? 'Bài mẹ nhập thêm' : 'Bài học', lessons: ls.map(l => l.id) });
     return groups;
   }
   function subjectName(sid) { const s = MH.subjects.find(x => x.id === sid); return s ? s.name : sid; }

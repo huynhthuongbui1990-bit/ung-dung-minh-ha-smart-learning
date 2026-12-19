@@ -10,7 +10,7 @@
     if (isMath) h = h.replace(/(\d+)\/(\d+)/g, '<span class="frac"><i>$1</i><i>$2</i></span>');
     return h.replace(/\n/g, '<br>');
   }
-  const normText = (s) => String(s).toLowerCase().normalize('NFC').replace(/[.!?;:]+$/g, '').replace(/\s+/g, ' ').trim();
+  const normText = (s) => String(s).toLowerCase().normalize('NFC').replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/[.!?;:]+$/g, '').replace(/\s+/g, ' ').trim();
   function parseNum(s) {
     let t = String(s).trim().replace(/\s+/g, '');
     if (!t) return null;
@@ -32,7 +32,8 @@
       case 'tf': return q.ans ? 'Đúng' : 'Sai';
       case 'number': return q.ans + (q.unit ? ' ' + q.unit : '');
       case 'frac': return q.ans;
-      case 'fill': case 'drag': return q.ans.join(' ; ');
+      case 'fill': return q.ans.map(a => String(a).split('|')[0]).join(' ; ');
+      case 'drag': return q.ans.join(' ; ');
       case 'match': return q.pairs.map(p => `${p[0]} → ${p[1]}`).join('\n');
       case 'order': return q.items.join(' → ');
       case 'multi': return q.ans.map(i => q.opts[i]).join(' ; ');
@@ -133,7 +134,7 @@
       if (isMath && ins.length === 1) area.appendChild(keypad(ins[0], false));
       ctrl = {
         answered: () => ins.every(i => i.value.trim() !== ''),
-        check: () => { const g = ins.map(i => i.value.trim()); const ok = g.every((v, i) => { const a = q.ans[i]; const na = parseNum(a), nv = parseNum(v); return na !== null ? numEq(nv, na) : normText(v) === normText(a); }); return { ok, given: g.join(' ; ') }; },
+        check: () => { const g = ins.map(i => i.value.trim()); const ok = g.every((v, i) => String(q.ans[i]).split('|').some(a => { const na = parseNum(a), nv = parseNum(v); return na !== null ? numEq(nv, na) : normText(v) === normText(a); })); return { ok, given: g.join(' ; ') }; },
         lockInput: () => ins.forEach(i => i.disabled = true),
       };
     } else if (q.type === 'drag') {

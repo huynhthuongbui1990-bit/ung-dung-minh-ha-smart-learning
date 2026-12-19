@@ -80,15 +80,24 @@
       per = Math.max(1, Math.min(per, mathQ.length - mi));
       mathPlan[dayN(d)] = mathQ.slice(mi, mi + per); mi += per; }); }
     const crunch = (ds) => (mathPlan[ds] || []).length + (tvPlan[ds] || []).length >= 5; // ngày ôn dồn: tạm hoãn ôn nhanh môn khác
+    // Tiếng Anh (English · Maths · Science song ngữ): học hết các bài trước ngày thi thử (2 ngày trước kỳ thi).
+    // Ngày đã có ≥9 bài Toán/Tiếng Việt: không thêm; ngày ôn dồn: 1 bài; các ngày khác gánh phần còn lại.
+    const taPlan = {}; { const eA = examD('ta'); const ids = (MH.lessonsTA || []).map(l => l.id);
+      const order = ['en01', 'em01', 'es01', 'en02', 'em02', 'es02', 'en03', 'em03', 'es03', 'en04', 'em04', 'es04', 'en05', 'em05', 'es05', 'en06', 'em06', 'es06', 'en07'].filter(x => ids.includes(x));
+      const q = orderQ(order).sort((a, b) => doneL(a) - doneL(b) || order.indexOf(a) - order.indexOf(b)).filter(x => !doneL(x));
+      const tDays = eA ? range.filter(d => (eA - d) / 864e5 >= 2) : [];
+      const ld = (d) => (mathPlan[dayN(d)] || []).length + (tvPlan[dayN(d)] || []).length; const w = tDays.map(d => ld(d) >= 9 ? 0 : crunch(dayN(d)) ? 1 : 3); let ai = 0;
+      tDays.forEach((d, k) => { const wr = w.slice(k).reduce((a, x) => a + x, 0); if (!w[k] || !wr) return; const per = Math.min(q.length - ai, Math.max(1, Math.round((q.length - ai) * w[k] / wr))); if (per > 0) { taPlan[dayN(d)] = q.slice(ai, ai + per); ai += per; } }); }
     for (let i = 0; i < 28; i++) {
       const d = addDays(start, i), ds = Store.todayStr(d), wd = d.getDay(); const tasks = [];
       const T = (kind, sid, ref, label, min) => tasks.push({ id: `${ds}|${kind}|${ref}`, kind, s: sid, ref, label, min });
       // Ngày trước kỳ thi của từng môn: thi thử
-      for (const sid of ['toan', 'tv', 'kh', 'lsdl', 'cn']) { const e = examD(sid); if (e && Store.todayStr(addDays(e, -1)) === ds) T('exam', sid, sid, `Thi thử học kỳ I – ${Store.subjectName(sid)} (làm nhẹ nhàng, ngủ sớm nhé!)`, 40); }
+      for (const sid of ['toan', 'tv', 'ta', 'kh', 'lsdl', 'cn']) { const e = examD(sid); if (e && Store.todayStr(addDays(e, -1)) === ds) T('exam', sid, sid, `Thi thử học kỳ I – ${Store.subjectName(sid)} (làm nhẹ nhàng, ngủ sớm nhé!)`, 40); }
       const examToday = Object.keys(ex).filter(k => ex[k] === ds);
       if (mathPlan[ds]) { const ls = mathPlan[ds]; ls.forEach(id => T('lesson', 'toan', id, 'Toán: ' + Store.lessonTitle(id), ls.length > 2 ? 15 : 20)); }
       else if (reviewT.includes(ds) && !tasks.some(t => t.kind === 'exam' && t.s === 'toan')) T('lesson', 'toan', 'm17', 'Toán: Tổng ôn học kỳ I', 35);
       if (tvPlan[ds]) tvPlan[ds].forEach(id => T('lesson', 'tv', id, 'Tiếng Việt: ' + Store.lessonTitle(id), 15));
+      if (taPlan[ds]) taPlan[ds].forEach(id => T('lesson', 'ta', id, 'Tiếng Anh: ' + Store.lessonTitle(id), 15));
       // Ôn lượt 2 (sau hạn ôn xong): chọn tại thời điểm học những bài con còn yếu nhất
       if (weakT.includes(ds)) [0, 1].forEach(k => T('weak', 'toan', 'w' + k, 'Toán – ôn lượt 2', 15));
       if (weakV.includes(ds)) [0, 1].forEach(k => T('weak', 'tv', 'w' + k, 'Tiếng Việt – ôn lượt 2', 15));
@@ -226,8 +235,9 @@
       t.lessons.forEach(id => { const l = Store.lessonById(id); if (l) sec.querySelector('.lessons').appendChild(lessonCard(l)); });
       box.appendChild(sec);
     }
-    if (MH.textbook) box.appendChild($(`<div class="small muted">📘 Bộ sách: ${esc(MH.textbook)}</div>`));
+    if (MH.textbook && sid !== 'ta') box.appendChild($(`<div class="small muted">📘 Bộ sách: ${esc(MH.textbook)}</div>`));
     if (['kh', 'lsdl', 'cn'].includes(sid)) box.appendChild($(`<div class="card note small">Đây là các bài cô giáo giao ôn: ${s.slots.map(n => 'Bài ' + n).join(', ')}. Tên bài đã đối chiếu mục lục SGK; phần kiến thức là <b>tóm tắt do ứng dụng biên soạn</b>, không thay thế sách giáo khoa. Khi học, con mở SGK (trang ghi ở mỗi bài) để đối chiếu nhé.</div>`));
+    if (sid === 'ta') box.appendChild($(`<div class="card note small">Nội dung theo <b>tài liệu ôn tập học kì I cô giáo gửi</b> (G5 English · G5 Maths &amp; Science): truyện đọc <i>The Present</i>, từ vựng, ngữ pháp, bài viết; Toán và Khoa học bằng tiếng Anh. Các câu luyện tập có đáp án của cô được giữ nguyên, ứng dụng viết thêm câu cùng dạng.</div>`));
     if (sid === 'tv') box.appendChild($(`<div class="card note small">Bốn chủ điểm học kỳ I: ${MH.chuDiemTV.join(' · ')}. Các bài đọc trong ứng dụng là văn bản luyện tập do ứng dụng biên soạn theo chủ điểm, không thay thế bài đọc trong SGK. Mẹ có thể nhập thêm bài đọc/câu hỏi của 32 bài trong SGK ở Góc của mẹ.</div>`));
   }
   function lessonCard(l) {
@@ -259,7 +269,7 @@
 
     if (step === 1) {
       body.innerHTML = `<h2>🔎 Bước 1 · Khám phá kiến thức</h2><div class="explore">${l.custom ? textBlock(l.explore || '') : (l.explore || '')}</div>${l.visual && !l.custom ? `<div class="visual">${l.visual}</div>` : ''}`;
-      if (l.src && l.src.length) body.appendChild($(`<div class="card note small src-box">📘 <b>Đối chiếu SGK${l.pages ? ' (' + esc(l.pages) + ')' : ''}:</b> phần trên là tóm tắt do ứng dụng biên soạn. ${l.src.map(x => `<a href="${esc(x.u)}" target="_blank" rel="noopener noreferrer">${esc(x.n)}</a>`).join(' · ')}</div>`));
+      if (l.src && l.src.length) body.appendChild($(`<div class="card note small src-box">📘 <b>${l.s === 'ta' ? 'Nguồn' : 'Đối chiếu SGK' + (l.pages ? ' (' + esc(l.pages) + ')' : '')}:</b> ${l.s === 'ta' ? 'nội dung theo tài liệu ôn tập cô giáo gửi.' : 'phần trên là tóm tắt do ứng dụng biên soạn.'} ${l.src.map(x => x.u ? `<a href="${esc(x.u)}" target="_blank" rel="noopener noreferrer">${esc(x.n)}</a>` : `<span>${esc(x.n)}</span>`).join(' · ')}</div>`));
       if (l.passages) {
         body.appendChild($(`<h3>📄 Bài đọc luyện tập</h3>`));
         l.passages.forEach(pid => { const p = MH.passages[pid]; body.appendChild($(`<details class="passage"><summary>${esc(p.title)} <span class="pill">${esc(p.chuDiem)}</span></summary><div class="ptext">${esc(p.text).replace(/\n/g, '<br><br>')}</div></details>`)); });
@@ -495,7 +505,7 @@
       if (!tops.length) tSel.innerHTML = `<option value="">Tất cả câu hỏi của môn</option>`;
       pg.querySelector('.topicRow').style.display = mode === 'semester' ? 'none' : '';
       nSel.value = mode === 'quick' ? 10 : mode === 'topic' ? 20 : 20; nSel.disabled = mode === 'semester'; lvSel.disabled = mode === 'semester';
-      pg.querySelector('.mode-note').textContent = mode === 'semester' ? (sid === 'toan' ? 'Đề Toán tổng hợp 20 câu theo tỉ lệ Nhận biết 40% – Kết nối 35% – Vận dụng 25%, trải đều các chuyên đề.' : sid === 'tv' ? 'Đề Tiếng Việt: 1 bài đọc hiểu + câu hỏi luyện từ và câu + 1 đề viết (tự luận do mẹ chấm).' : (['kh', 'lsdl', 'cn'].includes(sid) ? 'Đề tổng hợp 20 câu trải đều các bài cô giao ôn, theo tỉ lệ Nhận biết – Kết nối – Vận dụng.' : 'Đề tổng hợp từ các câu hỏi mẹ đã nhập.')) : '';
+      pg.querySelector('.mode-note').textContent = mode === 'semester' ? (sid === 'toan' ? 'Đề Toán tổng hợp 20 câu theo tỉ lệ Nhận biết 40% – Kết nối 35% – Vận dụng 25%, trải đều các chuyên đề.' : sid === 'tv' ? 'Đề Tiếng Việt: 1 bài đọc hiểu + câu hỏi luyện từ và câu + 1 đề viết (tự luận do mẹ chấm).' : (['kh', 'lsdl', 'cn', 'ta'].includes(sid) ? 'Đề tổng hợp 20 câu trải đều các bài cô giao ôn, theo tỉ lệ Nhận biết – Kết nối – Vận dụng.' : 'Đề tổng hợp từ các câu hỏi mẹ đã nhập.')) : '';
     }
     pg.querySelectorAll('.modes button').forEach(b => b.onclick = () => { mode = b.dataset.m; refresh(); });
     pg.querySelectorAll('.subs button').forEach(b => b.onclick = () => { sid = b.dataset.s; refresh(); });
@@ -522,7 +532,7 @@
     let pool = Store.allQuestions().filter(q => q.s === sid);
     if (mode === 'semester') {
       if (sid === 'tv') {
-        const pid = pick(Object.keys(MH.passages));
+        const pid = pick(Object.keys(MH.passages).filter(k => !MH.passages[k].s || MH.passages[k].s === 'tv'));
         const reading = pool.filter(q => q.passage === pid);
         const lt = balancedPick(pool.filter(q => /^tv0\d$/.test(q.t) && q.type !== 'essay'), 8);
         const writing = pick(pool.filter(q => q.t === 'tv11' && q.type === 'essay'));
