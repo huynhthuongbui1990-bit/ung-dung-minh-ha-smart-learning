@@ -29,7 +29,7 @@ async function answerVisible(correct = true) {
       case 'tf': [...box.querySelectorAll('.opt')][(correct ? q.ans : !q.ans) ? 0 : 1].click(); break;
       case 'number': typeIn(box.querySelector('.num-in'), correct ? q.ans : '999999'); break;
       case 'frac': typeIn(box.querySelector('.num-in'), correct ? q.ans : '1/999'); break;
-      case 'fill': box.querySelectorAll('.blank-in').forEach((i, k) => typeIn(i, correct ? q.ans[k] : 'xyz')); break;
+      case 'fill': box.querySelectorAll('.blank-in').forEach((i, k) => typeIn(i, correct ? String(q.ans[k]).split('|')[0] : 'xyz')); break;
       case 'drag': for (const a of (correct ? q.ans : q.ans.slice().reverse())) { const c = [...box.querySelectorAll('.dchip')].find(b => !b.hidden && b.textContent === a); c.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 1, bubbles: true })); c.dispatchEvent(new PointerEvent('pointerup', { pointerId: 1, bubbles: true })); await sleep(10); } break;
       case 'match': { const L = box.querySelectorAll('.ml .mitem'); for (let i = 0; i < q.pairs.length; i++) { L[i].click(); const want = correct ? q.pairs[i][1] : q.pairs[(i + 1) % q.pairs.length][1]; const R = [...box.querySelectorAll('.mr .mitem')].find(b => b.className === 'mitem' && b.innerHTML === QR.pretty(want, m)); R.click(); } break; }
       case 'order': for (const it of (correct ? q.items : q.items.slice().reverse())) { const b = [...box.querySelectorAll('.o-pool .ochip')].find(x => x.innerHTML === QR.pretty(it, m)); b.click(); await sleep(5); } break;
@@ -41,8 +41,12 @@ async function answerVisible(correct = true) {
 }
 const clickText = (t) => page.getByRole('button', { name: t }).first().click();
 
-// 1. Trang chủ
+// 0. Lần đầu mở: hỏi “Con là Minh Hạ hay bé khác?”
 await page.goto(BASE);
+await page.waitForSelector('.who-mh');
+ok('Lần đầu mở ứng dụng hỏi con là Minh Hạ hay bé khác', (await page.textContent('.who')).includes('Con là Minh Hạ hay bé khác?'));
+await page.click('.who-mh');
+// 1. Trang chủ
 await page.waitForSelector('.hello');
 ok('Lời chào đúng nội dung', (await page.textContent('.hero')).includes('Xin chào Minh Hạ! Hôm nay mình cùng học một chút và tiến bộ thêm một chút nhé!') || (await page.textContent('.hero')).includes('Hôm nay mình cùng học một chút và tiến bộ thêm một chút nhé!'));
 ok('Slogan hiển thị', (await page.textContent('.slogan')).includes('Mỗi ngày tiến bộ một chút – Mẹ luôn tự hào về con!'));
@@ -265,9 +269,30 @@ ok('Mở bài học khi offline', (await page.textContent('.step-body')).include
 await ctx.setOffline(false);
 
 // 11. iPad dọc
+// ---- Nhiều bé: hồ sơ riêng + xuất Excel ----
+await page.goto(BASE + '#/'); await page.evaluate(() => document.querySelectorAll('.modal-bg').forEach(m => m.remove()));
+const mhStars = await page.evaluate(() => Store.balance());
+const mhDone = await page.evaluate(() => Object.values(Store.S.lessons).filter(l => l.done).length);
+await page.goto(BASE + '#/who'); await page.waitForSelector('.who-other');
+await page.click('.who-other'); await page.fill('.who-name', 'Bảo An'); await page.click('.who-form button[type=submit]');
+await page.waitForSelector('.hello');
+ok('Bé khác nhập tên → lời chào đúng tên', (await page.textContent('.hello')).includes('Xin chào Bảo An!') && (await page.textContent('.slogan')).includes('Bố mẹ luôn tự hào'));
+ok('Hồ sơ bé khác có tiến độ riêng (bắt đầu từ 0)', (await page.evaluate(() => Store.balance())) === 0 && (await page.textContent('#whoBtn')).includes('Bảo An'));
+await page.goto(BASE + '#/lesson/es01/4'); await page.waitForSelector('.pq .q');
+await answerVisible(true); await page.locator('.pq .check, .pq button:has-text("Kiểm tra")').first().click().catch(() => {});
+const xb64 = await page.evaluate(async () => { const b = XLSX.build(MHApp.reportSheets()); const u = new Uint8Array(await b.arrayBuffer()); let s = ''; for (const x of u) s += String.fromCharCode(x); return btoa(s); });
+const { writeFileSync } = await import('node:fs'); const { execFileSync } = await import('node:child_process');
+writeFileSync(`${SHOT}/bao-an.xlsx`, Buffer.from(xb64, 'base64'));
+let xl = ''; try { xl = execFileSync('python3', ['-c', 'import openpyxl,sys; wb=openpyxl.load_workbook(sys.argv[1]); print("|".join(wb.sheetnames)); print(wb["Tổng quan"]["B2"].value); print(wb["Bài học"].max_row)', `${SHOT}/bao-an.xlsx`]).toString(); } catch (e) { xl = 'ERR ' + e.message; }
+ok('Tệp Excel mở được, có 3 trang và đúng tên bé', xl.startsWith('Tổng quan|Bài học|Thi thử') && xl.includes('Bảo An') && Number(xl.trim().split('\n')[2]) > 60, xl.replace(/\n/g, ' / '));
+await page.goto(BASE + '#/who'); await page.waitForSelector('.who-p');
+ok('Máy nhớ các bạn đã học', (await page.textContent('.who-list')).includes('Bảo An'));
+await page.click('.who-mh'); await page.waitForSelector('.hello');
+ok('Quay lại Minh Hạ: tiến độ cũ còn nguyên', (await page.textContent('.hello')).includes('Xin chào Minh Hạ!') && (await page.evaluate(() => Store.balance())) === mhStars && (await page.evaluate(() => Object.values(Store.S.lessons).filter(l => l.done).length)) === mhDone, `${mhStars} sao, ${mhDone} bài`);
+
 const ctx2 = await browser.newContext({ ...devices['iPad Pro 11'] });
 const p2 = await ctx2.newPage(); p2.on('pageerror', e => errors.push('pageerror(dọc): ' + e.message));
-await p2.goto(BASE); await p2.waitForSelector('.hello'); await p2.screenshot({ path: `${SHOT}/17-home-ipad-doc.png` });
+await p2.goto(BASE); await p2.waitForSelector('.who-mh'); await p2.click('.who-mh'); await p2.waitForSelector('.hello'); await p2.screenshot({ path: `${SHOT}/17-home-ipad-doc.png` });
 ok('Dọc: không tràn ngang', await p2.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
 await p2.goto(BASE + '#/lesson/tv09/4'); await p2.waitForSelector('.q'); await p2.screenshot({ path: `${SHOT}/18-tieng-viet-doc.png` });
 await p2.goto(BASE + '#/lesson/w2/3'); await p2.waitForSelector('.sample'); await p2.locator('.sample summary').click(); await p2.screenshot({ path: `${SHOT}/19-viet-van-doc.png`, fullPage: true });

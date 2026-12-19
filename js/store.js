@@ -1,6 +1,16 @@
 // Lưu trữ cục bộ (localStorage) – không gửi dữ liệu ra ngoài. Toàn bộ tiến độ nằm trên thiết bị.
+// Nhiều bé: mỗi bé một hồ sơ riêng (chỉ lưu TÊN GỌI do bé/bố mẹ nhập). Minh Hạ giữ khóa lưu trữ cũ.
 (function () {
-  const KEY = 'mh-smart-learning-v1';
+  const BASE_KEY = 'mh-smart-learning-v1', PROF_KEY = 'mh-profiles';
+  const MH_NAME = 'Minh Hạ';
+  let reg;
+  try { reg = JSON.parse(localStorage.getItem(PROF_KEY)); } catch (e) { reg = null; }
+  if (!reg || !Array.isArray(reg.list)) reg = { current: localStorage.getItem(BASE_KEY) ? 'mh' : null, list: [] };
+  const saveReg = () => { try { localStorage.setItem(PROF_KEY, JSON.stringify(reg)); } catch (e) { } };
+  const keyFor = (id) => id === 'mh' ? BASE_KEY : BASE_KEY + '::' + id;
+  const cleanName = (n) => String(n || '').replace(/[<>"'`\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 30);
+  const curName = () => reg.current === 'mh' || !reg.current ? MH_NAME : ((reg.list.find(p => p.id === reg.current) || {}).name || 'Bé');
+  let KEY = keyFor(reg.current || 'mh');
   const todayStr = (d = new Date()) => { const z = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`; };
   const fresh = () => ({
     version: 1, createdAt: Date.now(),
@@ -8,7 +18,7 @@
     stars: { earned: 0, spent: 0, log: [] },
     lessons: {}, answers: {}, wrong: {}, tests: [], essays: [], badges: {},
     gifts: { pending: 0, opened: [] },
-    messages: MH.defaultMessages.map((t, i) => ({ id: 'm' + i, text: t })),
+    messages: (reg.current && reg.current !== 'mh' && MH.friendMessages ? MH.friendMessages.map(t => t.replace(/\{ten\}/g, curName())) : MH.defaultMessages).map((t, i) => ({ id: 'm' + i, text: t })),
     rewards: MH.defaultRewards.slice(), redeemed: [],
     exams: Object.assign({}, MH.defaultExams || {}), examsSeed: MH.examSource || null, deadlines: Object.assign({}, MH.defaultDeadlines || {}), deadlineSeed: MH.deadlineSource || null, plan: null, taskDone: {}, activity: {}, cards: {},
     custom: { lessons: [], questions: [] },
@@ -29,7 +39,7 @@
     }
     return S;
   }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { alert('Không lưu được dữ liệu: bộ nhớ trình duyệt có thể đã đầy. Hãy xuất bản sao lưu trong Góc của mẹ.'); } }
+  function save() { if (!reg.current) return; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { alert('Không lưu được dữ liệu: bộ nhớ trình duyệt có thể đã đầy. Hãy xuất bản sao lưu trong Góc của mẹ.'); } }
   load();
 
   // ---------- nội dung tổng hợp (có thể mở rộng HK II bằng gói dữ liệu) ----------
@@ -127,8 +137,23 @@
   }
   function reset() { S = fresh(); save(); }
 
+  // ---------- hồ sơ các bé ----------
+  function profile() { return { id: reg.current, name: curName(), isMH: reg.current === 'mh' }; }
+  function profiles() { return [{ id: 'mh', name: MH_NAME }, ...reg.list.map(p => ({ id: p.id, name: p.name }))]; }
+  function useProfile(id) {
+    if (id !== 'mh' && !reg.list.some(p => p.id === id)) return false;
+    reg.current = id; saveReg(); KEY = keyFor(id); load(); save(); return true;
+  }
+  function addProfile(name) {
+    const n = cleanName(name); if (!n) throw new Error('Con hãy nhập tên nhé.');
+    if (n.toLowerCase() === MH_NAME.toLowerCase()) return useProfile('mh') && 'mh';
+    const old = reg.list.find(p => p.name.toLowerCase() === n.toLowerCase()); if (old) { useProfile(old.id); return old.id; }
+    const id = 'k' + Date.now().toString(36); reg.list.push({ id, name: n, createdAt: Date.now() }); useProfile(id); return id;
+  }
+
   window.Store = {
     get S() { return S; }, save, todayStr, allLessons, allQuestions, qById, lessonById, lessonQuestions, topicsOf, subjectName, lessonTitle,
+    profile, profiles, useProfile, addProfile, hasProfile: () => !!reg.current,
     addStars, balance, checkBadges, recordAnswer, markFixed, topicStats, weakTopics, lessonsDone, exportData, importData, reset, markActive,
   };
 })();

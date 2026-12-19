@@ -1,6 +1,6 @@
 // Cấu hình môn học, huy hiệu, lời nhắn mặc định của mẹ Thương.
 window.MH = window.MH || {};
-MH.APP_VERSION = '1.3.0';
+MH.APP_VERSION = '1.4.0';
 // Bộ sách thống nhất toàn quốc từ năm học 2026–2027
 MH.textbook = 'Kết nối tri thức với cuộc sống (NXB Giáo dục Việt Nam)';
 // Lịch kiểm tra định kì cuối học kì I – Khối 5, năm học 2026–2027 (theo thông báo của nhà trường).
@@ -43,6 +43,15 @@ MH.defaultMessages = [
   'Cảm ơn con vì đã kiên trì. Hãy nghỉ ngơi một chút nhé, công chúa của mẹ!',
   'Mỗi ngày nhìn con trưởng thành, mẹ lại thấy mình thật may mắn.',
   'Con chính là món quà tuyệt vời của mẹ.',
+];
+// Lời nhắn mặc định cho các bạn học cùng Minh Hạ ({ten} = tên bé). Bố mẹ bé sửa trong Góc phụ huynh.
+MH.friendMessages = [
+  '{ten} ơi, hôm nay con đã rất cố gắng. Bố mẹ tự hào về con!',
+  'Điểm số không quyết định giá trị của con. Điều bố mẹ quý nhất là con luôn cố gắng.',
+  'Sai một câu cũng không sao, vì con vừa có thêm một cơ hội để học.',
+  'Con không cần giỏi hơn bất kỳ ai, chỉ cần tiến bộ hơn chính mình.',
+  'Dù hôm nay kết quả thế nào, bố mẹ vẫn luôn yêu con.',
+  'Cảm ơn con vì đã kiên trì. Nghỉ ngơi một chút nhé!',
 ];
 MH.defaultRewards = [
   { id: 'r1', title: 'Một buổi tối cùng mẹ đọc truyện', cost: 50 },

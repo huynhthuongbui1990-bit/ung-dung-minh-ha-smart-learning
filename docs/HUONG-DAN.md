@@ -9,6 +9,7 @@
 | **Toán** | 17 nhóm kiến thức theo bảng định hướng kiểm tra cuối HK I (xếp vào 6 chủ đề ôn tập), **204 câu hỏi**: 42% nhận biết, 33% kết nối, 25% vận dụng. Đáp án được **tính bằng chương trình** rồi kiểm tra lại độc lập. Có hình minh họa, công thức, ví dụ giải từng bước và “phòng thực hành hình học” (kéo thanh trượt để thấy diện tích thay đổi). |
 | **Tiếng Việt** | 9 bài luyện từ và câu, 1 bài kỹ năng đọc hiểu (3 bài đọc luyện tập **do ứng dụng tự viết** theo chủ điểm), 7 dạng bài viết theo định hướng của Sở (phương pháp, dàn ý, câu hỏi gợi ý, bài tham khảo, tiêu chí tự đánh giá). **160 câu hỏi**: 40% / 35% / 25%. |
 | **Khoa học, Lịch sử – Địa lí, Công nghệ** | Đúng các bài cô giáo yêu cầu (KH: Bài 1, 9, 11, 14 · LS-ĐL: Bài 2, 3, 8, 10 · CN: Bài 2, 3, 5, 6), bộ **Kết nối tri thức với cuộc sống**. Tên bài và số trang đã đối chiếu mục lục SGK qua nhiều nguồn. Phần tóm tắt và **240 câu hỏi** (mỗi bài 20 câu, 40/35/25%) **do ứng dụng tự viết lại bằng lời của mình**, không chép SGK. Mỗi bài có ô “Nguồn tham khảo” ghi số trang, kèm đường dẫn tới sách điện tử chính thức của NXB Giáo dục (hanhtrangso.nxbgd.vn, có thể cần tạo tài khoản) và 2 trang tham khảo. **Mẹ nên đối chiếu nhanh với SGK giấy của con.** |
+| **Tiếng Anh** (chương trình song ngữ) | Theo **tài liệu ôn tập học kì I cô giáo gửi** (G5 English · G5 Maths & Science): 7 bài English (truyện đọc *The Present*, từ vựng, ngữ pháp và dấu câu, bài viết kể chuyện sinh nhật), 6 bài Maths in English, 6 bài Science in English. **285 câu hỏi** (mỗi bài 15 câu, 6/5/4). Các câu luyện tập có đáp án của cô được giữ nguyên, ứng dụng viết thêm câu cùng dạng. Lộ trình xếp các bài này trước buổi thi thử Tiếng Anh 27/12. |
 | **Tiếng Anh, Tin học, Đạo đức** | Khu vực trống, để dành bổ sung sau. |
 | **Học tập** | Mỗi bài có 6 bước: Khám phá → Ghi nhớ → Ví dụ → Luyện tập → Kiểm tra → Ôn câu sai. |
 | **Thi thử** | Luyện nhanh 10 câu · Kiểm tra chuyên đề 20 câu · Thi thử học kỳ I (đề tổng hợp). Chọn được môn, chuyên đề, độ khó, số câu. Câu hỏi và đáp án được xáo trộn. Đáp án chỉ hiện sau khi nộp bài. |
@@ -90,8 +91,17 @@ Tạo tệp `.json` theo cấu trúc dưới đây, sau đó vào *Góc của m�
 - Dạng `type`: `mcq` (đáp án đúng đặt đầu, `ans: 0`), `tf` (`ans: true/false`), `number` (`ans: "2,5"`, có thể thêm `unit`), `fill` (dùng `___` trong câu, `ans: ["..."]`), `drag` (`ans` + `chips`), `match` (`pairs: [[trái, phải], ...]`), `order` (`items` theo thứ tự đúng), `multi` (`ans: [chỉ số]`), `essay` (`rubric: [...]`).
 - Nhập lại một gói có cùng `id` sẽ cập nhật nội dung cũ.
 
+## 5b. Học cùng bạn và xuất Excel
+- Lần đầu mở ứng dụng trên một máy, màn hình hỏi **“Con là Minh Hạ hay bé khác?”**. Bé khác nhập **tên gọi**; không cần họ, ngày sinh hay mật khẩu. Tiến độ, sao, quà và mã PIN của mỗi bé lưu **riêng trên máy đó**.
+- Đổi bé: bấm nút 🧒 *tên bé* ở góc trên. Máy nhớ các bạn đã học trên máy đó.
+- Các bé khác có **Góc phụ huynh** riêng; bố mẹ bé tự đặt mã PIN, sửa lời nhắn và phần thưởng.
+- **Xuất Excel**: Góc của mẹ (hoặc Góc phụ huynh) › 💾 Dữ liệu › **📊 Tải tệp Excel**. Tệp gồm 3 trang: *Tổng quan* (theo môn), *Bài học* (từng bài) và *Thi thử* (từng lần làm bài). Trên iPad, nút **📤 Chia sẻ** cho phép lưu thẳng vào ứng dụng Google Drive hoặc gửi qua Zalo.
+- Mỗi bé học trên máy riêng nên **mỗi máy xuất một tệp**. Bố mẹ các bạn gửi tệp cho mẹ Thương, mẹ tải lên cùng một thư mục Drive. Ứng dụng không tự gửi dữ liệu của bé nào ra ngoài.
+- Trước khi nhận kết quả học của bạn khác, mẹ nên hỏi ý kiến bố mẹ bạn ấy.
+
 ## 6. Quyền riêng tư và an toàn dữ liệu trẻ em
-- Không đăng nhập, không thu thập họ tên đầy đủ, ngày sinh, trường lớp, email hay vị trí.
+- Không cần tài khoản hay mật khẩu. Chỉ lưu **tên gọi** của bé để phân biệt hồ sơ; không thu thập họ tên đầy đủ, ngày sinh, trường lớp, email hay vị trí.
+- Tệp Excel chỉ được tạo khi bố mẹ bấm nút, và nằm trên máy cho đến khi bố mẹ tự chia sẻ.
 - Không gửi dữ liệu ra Internet, không quảng cáo, không dùng công cụ theo dõi hay phân tích, không tải phông chữ hoặc thư viện từ bên ngoài.
 - Toàn bộ dữ liệu nằm trong bộ nhớ trình duyệt trên iPad. Nếu xóa dữ liệu Safari hoặc gỡ ứng dụng thì tiến độ sẽ mất, nên **mẹ xuất bản sao lưu hằng tuần**.
 - Cách làm này tuân theo nguyên tắc tối thiểu hóa dữ liệu (chỉ lưu những gì cần cho việc học, ngay trên thiết bị của gia đình), phù hợp tinh thần quy định của Việt Nam về bảo vệ dữ liệu cá nhân.

@@ -15,6 +15,7 @@
 
   // ================= khung =================
   function header() {
+    const wb = document.getElementById('whoBtn'); if (wb) wb.textContent = '🧒 ' + (Store.hasProfile() ? Store.profile().name : 'Chọn bé');
     document.getElementById('starCount').textContent = Store.balance();
     document.getElementById('soundBtn').textContent = S().settings.sound ? '🔊' : '🔇';
     document.body.classList.toggle('no-motion', !S().settings.motion);
@@ -170,9 +171,9 @@
       <div class="hero card">
         <div class="hero-owl">${owlSVG('happy', 110)}</div>
         <div>
-          <h1 class="hello">Xin chào Minh Hạ!</h1>
+          <h1 class="hello">Xin chào ${esc(Store.profile().name)}!</h1>
           <p class="lead">Hôm nay mình cùng học một chút và tiến bộ thêm một chút nhé!</p>
-          <p class="slogan">🌸 Mỗi ngày tiến bộ một chút – Mẹ luôn tự hào về con!</p>
+          <p class="slogan">🌸 Mỗi ngày tiến bộ một chút – ${Store.profile().isMH ? 'Mẹ' : 'Bố mẹ'} luôn tự hào về con!</p>
         </div>
       </div>
       <div class="grid2">
@@ -721,7 +722,7 @@
       const cand = msgs.filter(m => !recent.includes(m.text)); const m = pick(cand.length ? cand : msgs);
       S().gifts.pending--; S().gifts.opened.push({ text: m.text, date: Date.now() }); Store.save();
       btn.classList.add('open'); Sound.gift(); confetti(90);
-      setTimeout(() => { const box = pg.querySelector('.gift-msg'); box.hidden = false; box.innerHTML = `<div class="letter">💌<p>${esc(m.text)}</p><p class="sign">– Mẹ Thương –</p></div>${S().gifts.pending ? '<button class="btn primary again">Mở hộp tiếp theo 🎁</button>' : ''}`; const a = box.querySelector('.again'); if (a) a.onclick = viewGift; drawOpened(); }, 700);
+      setTimeout(() => { const box = pg.querySelector('.gift-msg'); box.hidden = false; box.innerHTML = `<div class="letter">💌<p>${esc(m.text)}</p><p class="sign">– ${Store.profile().isMH ? 'Mẹ Thương' : 'Bố mẹ yêu con'} –</p></div>${S().gifts.pending ? '<button class="btn primary again">Mở hộp tiếp theo 🎁</button>' : ''}`; const a = box.querySelector('.again'); if (a) a.onclick = viewGift; drawOpened(); }, 700);
     };
   }
 
@@ -793,7 +794,7 @@
     if (!(await parentGate())) return go('#/');
     tab = tab || 'tong-quan';
     const pendingE = S().essays.filter(e => e.status === 'pending').length;
-    const pg = page('👩 Góc của mẹ Thương', '#/', `<div class="ptabs">${PTABS.map(([k, n]) => `<a class="${k === tab ? 'on' : ''}" href="#/parent/${k}">${n}${k === 'cham-bai' && pendingE ? ` <b class="dot">${pendingE}</b>` : ''}</a>`).join('')}</div><div class="pbody"></div>`);
+    const pg = page(Store.profile().isMH ? '👩 Góc của mẹ Thương' : `👪 Góc phụ huynh của ${esc(Store.profile().name)}`, '#/', `<div class="ptabs">${PTABS.map(([k, n]) => `<a class="${k === tab ? 'on' : ''}" href="#/parent/${k}">${n}${k === 'cham-bai' && pendingE ? ` <b class="dot">${pendingE}</b>` : ''}</a>`).join('')}</div><div class="pbody"></div>`);
     const B = pg.querySelector('.pbody');
     ({ 'tong-quan': pOverview, 'cham-bai': pGrade, 'lich-thi': pExams, 'loi-nhan': pMessages, 'phan-thuong': pRewards, 'cau-hoi': pQuestions, 'kien-thuc': pKnowledge, 'du-lieu': pData, 'cai-dat': pSettings }[tab] || pOverview)(B);
   }
@@ -909,9 +910,13 @@
   function pData(B) {
     B.innerHTML = `<div class="card"><h2>💾 Sao lưu & khôi phục</h2><p class="small">Toàn bộ dữ liệu (điểm, lịch sử, sao, huy hiệu, lời nhắn, câu hỏi mẹ tạo) chỉ lưu trên thiết bị này. Mẹ nên xuất bản sao lưu mỗi tuần.</p>
       <div class="q-actions"><button class="btn primary exp">⬇️ Xuất dữ liệu sao lưu</button><button class="btn cpy">📋 Sao chép dữ liệu</button><label class="btn imp">⬆️ Nhập tệp sao lưu / gói dữ liệu<input type="file" accept=".json,application/json" hidden></label></div><p class="small muted">Nếu trình duyệt không cho tải tệp, bấm “Sao chép dữ liệu” rồi dán vào Ghi chú / email để lưu.</p></div>
-      <div class="card"><h2>🔒 Quyền riêng tư</h2><ul class="small nice"><li>Không cần đăng nhập, không thu thập tên tuổi, email hay vị trí.</li><li>Không gửi dữ liệu ra Internet, không quảng cáo, không công cụ theo dõi.</li><li>Dữ liệu nằm trong bộ nhớ trình duyệt của thiết bị; xóa dữ liệu trang web sẽ xóa tiến độ – hãy sao lưu.</li></ul></div>
+      <div class="card"><h2>📊 Xuất Excel kết quả học</h2><p class="small">Tạo tệp Excel ngay trên máy này (3 trang: Tổng quan, Bài học, Thi thử) của <b>${esc(Store.profile().name)}</b>. Ứng dụng <b>không tự gửi</b> tệp đi đâu: bố mẹ tự lưu tệp rồi tải lên Google Drive, hoặc bấm “Chia sẻ” và chọn ứng dụng Google Drive.</p><div class="q-actions"><button class="btn primary xls">📊 Tải tệp Excel</button>${navigator.canShare ? '<button class="btn shr">📤 Chia sẻ tệp Excel (Drive, Zalo…)</button>' : ''}</div></div>
+      <div class="card"><h2>🔒 Quyền riêng tư</h2><ul class="small nice"><li>Không cần tài khoản hay mật khẩu. Ứng dụng chỉ lưu <b>tên gọi</b> của bé để phân biệt hồ sơ; không thu thập ngày sinh, trường lớp, email hay vị trí.</li><li>Không gửi dữ liệu ra Internet, không quảng cáo, không công cụ theo dõi.</li><li>Dữ liệu nằm trong bộ nhớ trình duyệt của thiết bị; xóa dữ liệu trang web sẽ xóa tiến độ – hãy sao lưu.</li></ul></div>
       <div class="card"><h2>⚠️ Xóa toàn bộ dữ liệu</h2><button class="btn danger wipe">Xóa và bắt đầu lại</button></div>`;
-    B.querySelector('.exp').onclick = () => { const blob = new Blob([Store.exportData()], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `minh-ha-sao-luu-${Store.todayStr()}.json`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); };
+    B.querySelector('.exp').onclick = () => download(new Blob([Store.exportData()], { type: 'application/json' }), `${Store.profile().isMH ? 'minh-ha' : slug(Store.profile().name)}-sao-luu-${Store.todayStr()}.json`);
+    const xlsName = () => `ket-qua-hoc-${slug(Store.profile().name)}-${Store.todayStr()}.xlsx`;
+    B.querySelector('.xls').onclick = () => { download(XLSX.build(reportSheets()), xlsName()); toast('Đã tạo tệp Excel ✔'); };
+    const sh = B.querySelector('.shr'); if (sh) sh.onclick = async () => { const f = new File([XLSX.build(reportSheets())], xlsName(), { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }); if (navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: xlsName() }); } catch (e) { } } else { download(f, f.name); } };
     B.querySelector('.cpy').onclick = async () => { try { await navigator.clipboard.writeText(Store.exportData()); toast('Đã sao chép dữ liệu ✔'); } catch (e) { modal('<p>Không sao chép được trên thiết bị này. Mẹ hãy dùng nút “Xuất dữ liệu sao lưu”.</p>'); } };
     B.querySelector('.imp input').onchange = (e) => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const k = Store.importData(r.result); if (k === 'backup') toast('Đã khôi phục dữ liệu ✔'); else { const [, a, b] = k.split(':'); toast(`Đã nhập ${a} bài học, ${b} câu hỏi ✔`); } header(); } catch (err) { modal(`<p>Không nhập được tệp: ${esc(err.message)}</p>`); } }; r.readAsText(f); };
     B.querySelector('.wipe').onclick = async () => { if (await modal('<p>Xóa <b>toàn bộ</b> tiến độ, điểm, sao và dữ liệu mẹ đã nhập? Không thể hoàn tác.</p>', { buttons: [{ label: 'Hủy', value: false }, { label: 'Xóa hết', cls: 'danger', value: true }] })) { Store.reset(); parentUntil = 0; header(); go('#/'); } };
@@ -940,12 +945,55 @@
     go('#/');
   }
 
+  // ================= CHỌN BÉ =================
+  function viewWho() {
+    setNav('');
+    const others = Store.profiles().filter(p => p.id !== 'mh');
+    const pg = page('🧒 Ai đang học?', Store.hasProfile() ? '#/' : null, `
+      <div class="card center who">${owlSVG('happy', 90)}<h2>Con là Minh Hạ hay bé khác?</h2>
+        <div class="q-actions" style="justify-content:center"><button class="btn primary big who-mh">🌸 Con là Minh Hạ</button><button class="btn big who-other">🧒 Bé khác</button></div>
+        ${others.length ? `<p class="small muted">Các bạn đã học trên máy này:</p><div class="q-actions who-list" style="justify-content:center">${others.map(p => `<button class="btn who-p" data-id="${esc(p.id)}">${esc(p.name)}</button>`).join('')}</div>` : ''}
+        <form class="who-form" hidden><p><b>Con tên là gì?</b></p><input class="who-name" maxlength="30" autocomplete="off" placeholder="Nhập tên gọi của con (ví dụ: Bảo An)" style="font-size:20px;padding:10px;border-radius:12px;border:2px solid var(--line);width:min(360px,90%)">
+          <p class="small muted">Chỉ cần tên gọi, không cần họ, ngày sinh hay mật khẩu. Tiến độ của mỗi bạn lưu riêng trên máy này.</p><button class="btn primary big" type="submit">Bắt đầu học ›</button></form>
+      </div>`);
+    const startAs = (fn) => { try { fn(); parentUntil = 0; S().plan = null; header(); go('#/'); } catch (e) { toast(e.message); } };
+    pg.querySelector('.who-mh').onclick = () => startAs(() => Store.useProfile('mh'));
+    pg.querySelectorAll('.who-p').forEach(b => b.onclick = () => startAs(() => Store.useProfile(b.dataset.id)));
+    const f = pg.querySelector('.who-form');
+    pg.querySelector('.who-other').onclick = () => { f.hidden = false; f.querySelector('input').focus(); };
+    f.onsubmit = (e) => { e.preventDefault(); startAs(() => Store.addProfile(f.querySelector('.who-name').value)); };
+  }
+
+  // ================= BÁO CÁO EXCEL =================
+  const slug = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'be';
+  function download(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
+  function reportSheets() {
+    const name = Store.profile().name, now = new Date();
+    const dstr = (ts) => ts ? new Date(ts).toLocaleString('vi-VN') : '';
+    const pct = (c, w) => c + w ? Math.round(c / (c + w) * 100) : '';
+    const stats = {}; Store.topicStats().forEach(x => stats[x.t] = x);
+    const subs = MH.subjects.filter(s => Store.allLessons().some(l => l.s === s.id));
+    const modeName = { quick: 'Luyện nhanh', topic: 'Kiểm tra chuyên đề', semester: 'Thi thử học kỳ I' };
+    const tong = [['Mục', 'Giá trị'], ['Tên bé', name], ['Ngày xuất', now.toLocaleString('vi-VN')], ['Ngôi sao hiện có', Store.balance()], ['Số ngày đã học', Object.keys(S().activity).length], ['Số bài kiểm tra đã làm', S().tests.length], ['Huy hiệu', Object.keys(S().badges).map(k => (MH.badges.find(b => b.id === k) || {}).name).filter(Boolean).join(', ')], [],
+      ['Môn', 'Bài đã hoàn thành', 'Tổng số bài', 'Câu trả lời đúng', 'Câu trả lời sai', 'Tỉ lệ đúng (%)', 'Điểm TB bài kiểm tra (thang 10)', 'Số bài kiểm tra']];
+    subs.forEach(s => { let c = 0, w = 0; Store.topicStats().filter(x => x.s === s.id).forEach(x => { c += x.c; w += x.w; }); const ts = S().tests.filter(t => t.s === s.id && t.auto); const ls = Store.allLessons().filter(l => l.s === s.id);
+      tong.push([s.name, ls.filter(l => S().lessons[l.id] && S().lessons[l.id].done).length, ls.length, c, w, pct(c, w), ts.length ? Math.round(ts.reduce((a, t) => a + t.score, 0) / ts.length * 10) / 10 : '', ts.length]); });
+    const bai = [['Môn', 'Bài học', 'Số bước đã xong (/6)', 'Hoàn thành', 'Ngày hoàn thành', 'Câu đúng', 'Câu sai', 'Tỉ lệ đúng (%)']];
+    subs.forEach(s => Store.allLessons().filter(l => l.s === s.id).forEach(l => { const st = S().lessons[l.id] || {}; const x = stats[l.qTopic || l.id] || { c: 0, w: 0 };
+      bai.push([s.name, l.title, st.steps ? Object.keys(st.steps).length : 0, st.done ? 'Có' : 'Chưa', dstr(st.doneAt), x.c, x.w, pct(x.c, x.w)]); }));
+    const thi = [['Ngày giờ', 'Môn', 'Hình thức', 'Điểm (thang 10)', 'Số câu đúng', 'Số câu chấm tự động', 'Bài tự luận', 'Thời gian làm (phút)']];
+    S().tests.slice().sort((a, b) => a.date - b.date).forEach(t => thi.push([dstr(t.date), Store.subjectName(t.s), modeName[t.mode] || t.mode || '', t.auto ? t.score : '', t.correct ?? '', t.auto ?? '', t.essays || 0, t.duration ? Math.round(t.duration / 6) / 10 : '']));
+    return [{ name: 'Tổng quan', rows: tong, widths: [26, 18, 12, 16, 16, 14, 24, 14] }, { name: 'Bài học', rows: bai, widths: [16, 60, 18, 12, 20, 10, 10, 14] }, { name: 'Thi thử', rows: thi, widths: [20, 16, 20, 14, 12, 18, 12, 18] }];
+  }
+
   // ================= ROUTER =================
   function route() {
     const h = location.hash.slice(1) || '/'; const [path, qs] = h.split('?'); const p = path.split('/').filter(Boolean);
     header();
+    if (!Store.hasProfile() && p[0] !== 'who' && p[0] !== 'help') return viewWho();
     try {
       switch (p[0]) {
+        case 'who': return viewWho();
         case undefined: return viewHome();
         case 'learn': return viewLearn();
         case 'subject': return viewSubject(p[1]);
@@ -974,5 +1022,5 @@
     route();
     if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
   });
-  window.MHApp = { buildPlan, buildExam, route };
+  window.MHApp = { buildPlan, buildExam, route, reportSheets };
 })();

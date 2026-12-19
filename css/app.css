@@ -188,3 +188,7 @@ ul.nice { padding-left: 22px; } ul.nice li { margin: 6px 0; } .wlist li { margin
 .no-motion *, .no-motion *::before { animation: none !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 @media (orientation: landscape) and (min-width: 1000px) { .q-stem { font-size: 22px; } }
+/* Chọn bé (nhiều hồ sơ) */
+.who-btn { white-space: nowrap; max-width: 180px; overflow: hidden; text-overflow: ellipsis; }
+.top-actions .stars { white-space: nowrap; }
+@media (max-width: 560px) { .brand span { display: none; } .who-btn { max-width: 104px; } .top-actions { gap: 6px; } }
