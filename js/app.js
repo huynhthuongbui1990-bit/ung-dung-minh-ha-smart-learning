@@ -96,7 +96,7 @@
         const cands = quickSubs.filter(s => alive(s, d)); if (cands.length) {
           const sid = cands[qi % cands.length]; qi++;
           const sl = slotQ[sid]; const n = sl.length ? sl[(qi - 1) % sl.length] : null;
-          const cl = S().custom.lessons.find(l => l.s === sid && Number(l.slot) === n);
+          const cl = (MH.lessonsKhac || []).find(l => l.s === sid && l.slot === n) || S().custom.lessons.find(l => l.s === sid && Number(l.slot) === n);
           if (cl) T('lesson', sid, cl.id, `${Store.subjectName(sid)}: ${cl.title} (ôn nhanh 10–15 phút)`, 15);
           else T('offline', sid, `${sid}-b${n}`, `${Store.subjectName(sid)}: Ôn nhanh Bài ${n} trong SGK/vở ghi (10–15 phút)`, 15);
         }
@@ -227,6 +227,7 @@
       box.appendChild(sec);
     }
     if (MH.textbook) box.appendChild($(`<div class="small muted">📘 Bộ sách: ${esc(MH.textbook)}</div>`));
+    if (['kh', 'lsdl', 'cn'].includes(sid)) box.appendChild($(`<div class="card note small">Đây là các bài cô giáo giao ôn: ${s.slots.map(n => 'Bài ' + n).join(', ')}. Tên bài đã đối chiếu mục lục SGK; phần kiến thức là <b>tóm tắt do ứng dụng biên soạn</b>, không thay thế sách giáo khoa. Khi học, con mở SGK (trang ghi ở mỗi bài) để đối chiếu nhé.</div>`));
     if (sid === 'tv') box.appendChild($(`<div class="card note small">Bốn chủ điểm học kỳ I: ${MH.chuDiemTV.join(' · ')}. Các bài đọc trong ứng dụng là văn bản luyện tập do ứng dụng biên soạn theo chủ điểm, không thay thế bài đọc trong SGK. Mẹ có thể nhập thêm bài đọc/câu hỏi của 32 bài trong SGK ở Góc của mẹ.</div>`));
   }
   function lessonCard(l) {
@@ -258,6 +259,7 @@
 
     if (step === 1) {
       body.innerHTML = `<h2>🔎 Bước 1 · Khám phá kiến thức</h2><div class="explore">${l.custom ? textBlock(l.explore || '') : (l.explore || '')}</div>${l.visual && !l.custom ? `<div class="visual">${l.visual}</div>` : ''}`;
+      if (l.src && l.src.length) body.appendChild($(`<div class="card note small src-box">📘 <b>Đối chiếu SGK${l.pages ? ' (' + esc(l.pages) + ')' : ''}:</b> phần trên là tóm tắt do ứng dụng biên soạn. ${l.src.map(x => `<a href="${esc(x.u)}" target="_blank" rel="noopener noreferrer">${esc(x.n)}</a>`).join(' · ')}</div>`));
       if (l.passages) {
         body.appendChild($(`<h3>📄 Bài đọc luyện tập</h3>`));
         l.passages.forEach(pid => { const p = MH.passages[pid]; body.appendChild($(`<details class="passage"><summary>${esc(p.title)} <span class="pill">${esc(p.chuDiem)}</span></summary><div class="ptext">${esc(p.text).replace(/\n/g, '<br><br>')}</div></details>`)); });
@@ -493,7 +495,7 @@
       if (!tops.length) tSel.innerHTML = `<option value="">Tất cả câu hỏi của môn</option>`;
       pg.querySelector('.topicRow').style.display = mode === 'semester' ? 'none' : '';
       nSel.value = mode === 'quick' ? 10 : mode === 'topic' ? 20 : 20; nSel.disabled = mode === 'semester'; lvSel.disabled = mode === 'semester';
-      pg.querySelector('.mode-note').textContent = mode === 'semester' ? (sid === 'toan' ? 'Đề Toán tổng hợp 20 câu theo tỉ lệ Nhận biết 40% – Kết nối 35% – Vận dụng 25%, trải đều các chuyên đề.' : sid === 'tv' ? 'Đề Tiếng Việt: 1 bài đọc hiểu + câu hỏi luyện từ và câu + 1 đề viết (tự luận do mẹ chấm).' : 'Đề tổng hợp từ các câu hỏi mẹ đã nhập.') : '';
+      pg.querySelector('.mode-note').textContent = mode === 'semester' ? (sid === 'toan' ? 'Đề Toán tổng hợp 20 câu theo tỉ lệ Nhận biết 40% – Kết nối 35% – Vận dụng 25%, trải đều các chuyên đề.' : sid === 'tv' ? 'Đề Tiếng Việt: 1 bài đọc hiểu + câu hỏi luyện từ và câu + 1 đề viết (tự luận do mẹ chấm).' : (['kh', 'lsdl', 'cn'].includes(sid) ? 'Đề tổng hợp 20 câu trải đều các bài cô giao ôn, theo tỉ lệ Nhận biết – Kết nối – Vận dụng.' : 'Đề tổng hợp từ các câu hỏi mẹ đã nhập.')) : '';
     }
     pg.querySelectorAll('.modes button').forEach(b => b.onclick = () => { mode = b.dataset.m; refresh(); });
     pg.querySelectorAll('.subs button').forEach(b => b.onclick = () => { sid = b.dataset.s; refresh(); });

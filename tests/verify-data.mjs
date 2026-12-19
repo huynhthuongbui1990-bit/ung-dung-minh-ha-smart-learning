@@ -2,10 +2,10 @@
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 const ctx = {}; ctx.window = ctx; vm.createContext(ctx);
-for (const f of ['data/config.js', 'data/bank-toan.js', 'data/bank-tieng-viet.js', 'data/lessons-toan.js', 'data/lessons-tieng-viet.js'])
+for (const f of ['data/config.js', 'data/bank-toan.js', 'data/bank-tieng-viet.js', 'data/lessons-toan.js', 'data/lessons-tieng-viet.js', 'data/lessons-khac.js', 'data/bank-khac.js'])
   vm.runInContext(readFileSync(new URL('../' + f, import.meta.url), 'utf8'), ctx, { filename: f });
 const MH = ctx.window.MH;
-const all = [...MH.bankToan, ...MH.bankTV];
+const all = [...MH.bankToan, ...MH.bankTV, ...MH.bankKhac];
 const errs = []; const E = (q, m) => errs.push(`${q.id}: ${m}`);
 const ids = new Set();
 for (const q of all) {
@@ -58,8 +58,18 @@ const lessonIds = new Set([...MH.lessonsToan, ...MH.lessonsTV, ...MH.lessonsWrit
 for (const t of [...MH.topicsToan, ...MH.topicsTV]) for (const id of t.lessons) if (!lessonIds.has(id)) errs.push('Chủ đề trỏ tới bài không có: ' + id);
 for (const w of MH.lessonsWriting) for (const id of w.qids) if (!ids.has(id)) errs.push(`${w.id} trỏ tới câu không có ${id}`);
 for (const l of MH.lessonsToan) if (MH.bankToan.filter(q => q.t === l.id).length < 10) errs.push('Bài ' + l.id + ' ít câu hỏi');
+// Khoa học, LS–ĐL, Công nghệ: đúng các bài cô giao, mỗi bài 20 câu theo 8/7/5, có nguồn đối chiếu
+for (const sb of MH.subjects.filter(x => ['kh', 'lsdl', 'cn'].includes(x.id))) {
+  const ls = MH.lessonsKhac.filter(l => l.s === sb.id);
+  if (ls.map(l => l.slot).join() !== sb.slots.join()) errs.push(sb.id + ': bài không khớp phạm vi cô giao');
+  for (const l of ls) {
+    const qs = MH.bankKhac.filter(q => q.t === l.id && q.s === sb.id);
+    if (qs.length !== 20 || [1, 2, 3].map(x => qs.filter(q => q.lv === x).length).join() !== '8,7,5') errs.push(l.id + ': cần 20 câu theo 8/7/5');
+    if (!l.src || !l.src.length || !l.title.startsWith('Bài ' + l.slot + '.')) errs.push(l.id + ': thiếu nguồn hoặc tên bài');
+  }
+}
 
 const lv = (b) => [1, 2, 3].map(x => b.filter(q => q.lv === x).length);
-console.log(`Toán ${MH.bankToan.length} câu (NB/KN/VD ${lv(MH.bankToan)}), Tiếng Việt ${MH.bankTV.length} câu (${lv(MH.bankTV)}).`);
+console.log(`Toán ${MH.bankToan.length} câu (NB/KN/VD ${lv(MH.bankToan)}), Tiếng Việt ${MH.bankTV.length} câu (${lv(MH.bankTV)}), KH/LS-ĐL/CN ${MH.bankKhac.length} câu (${lv(MH.bankKhac)}). Tổng ${all.length} câu.`);
 console.log(`Đã tính lại độc lập ${checked} câu Toán.`);
 if (errs.length) { console.log('LỖI:\n' + errs.join('\n')); process.exit(1); } else console.log('✔ Không phát hiện lỗi dữ liệu.');

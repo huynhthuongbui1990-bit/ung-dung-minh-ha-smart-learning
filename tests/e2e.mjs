@@ -196,7 +196,19 @@ await page.goto(BASE + '#/parent/kien-thuc'); await page.waitForSelector('.kt');
 await page.selectOption('.ks', 'kh'); await page.fill('.kn', '1'); await page.fill('.kt', 'Bài 1 (bài thử nghiệm của mẹ)'); await page.fill('.ke', 'Ý chính 1\nÝ chính 2'); await page.fill('.kc', 'Mặt trước | Mặt sau');
 await page.click('.save');
 await page.goto(BASE + '#/subject/kh'); await page.waitForSelector('.lessons');
-ok('Bài mẹ nhập hiện đúng ô Bài 1 Khoa học', (await page.textContent('.lessons')).includes('bài thử nghiệm của mẹ'));
+const khText = await page.textContent('.topics');
+ok('Bài mẹ nhập hiện ở mục “Bài mẹ nhập thêm” của Khoa học', khText.includes('Bài mẹ nhập thêm') && khText.includes('bài thử nghiệm của mẹ'));
+ok('Khoa học có đủ 4 bài cô giao, đúng tên SGK', ['Bài 1. Thành phần và vai trò của đất', 'Bài 9. Mạch điện đơn giản', 'Bài 11. Sử dụng năng lượng mặt trời', 'Bài 14. Sự phát triển của cây con'].every(x => khText.includes(x)));
+for (const [sid, names] of [['lsdl', ['Bài 2. Thiên nhiên Việt Nam', 'Bài 3. Biển, đảo Việt Nam', 'Bài 8. Đấu tranh giành độc lập', 'Bài 10. Triều Trần']], ['cn', ['Bài 2. Nhà sáng chế', 'Bài 3. Tìm hiểu thiết kế', 'Bài 5. Sử dụng điện thoại', 'Bài 6. Sử dụng tủ lạnh']]]) {
+  await page.goto(BASE + '#/subject/' + sid); await page.waitForSelector('.lessons');
+  const tx = await page.textContent('.topics'); ok(`${sid === 'cn' ? 'Công nghệ' : 'LS–ĐL'}: đủ 4 bài cô giao, đúng tên SGK`, names.every(x => tx.includes(x)));
+}
+await page.goto(BASE + '#/lesson/cn05/1'); await page.waitForSelector('.src-box');
+ok('Bài Công nghệ có khung đối chiếu SGK và liên kết nguồn', (await page.locator('.src-box a').count()) === 3 && (await page.textContent('.explore')).includes('114'));
+await page.goto(BASE + '#/lesson/kh09/4'); await page.waitForSelector('.pq .q-stem');
+ok('Bước Luyện tập của bài Khoa học có câu hỏi', (await page.textContent('.pq .q-stem')).length > 10);
+const nq = await page.evaluate(() => ['kh', 'lsdl', 'cn'].map(s => Store.allQuestions().filter(q => q.s === s && !Store.S.custom.questions.includes(q)).length));
+ok('Mỗi môn KH, LS–ĐL, CN có 80 câu hỏi', nq.join() === '80,80,80', nq.join());
 await page.screenshot({ path: `${SHOT}/16-khoa-hoc-cho-tai-lieu.png` });
 await page.goto(BASE + '#/parent/lich-thi'); await page.waitForSelector('input[data-s=toan]');
 await page.fill('input[data-s=toan]', '2026-12-30'); await page.fill('input[data-s=tv]', '2026-12-31'); await page.click('.pbody .btn.primary');

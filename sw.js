@@ -1,7 +1,7 @@
 // Service worker: lưu toàn bộ ứng dụng để học ngoại tuyến. Đổi VERSION khi cập nhật nội dung.
-const VERSION = 'mh-v1.1.0';
+const VERSION = 'mh-v1.2.0';
 const FILES = ['./', './index.html', './manifest.webmanifest', './css/app.css',
-  './data/config.js', './data/bank-toan.js', './data/bank-tieng-viet.js', './data/lessons-toan.js', './data/lessons-tieng-viet.js',
+  './data/config.js', './data/bank-toan.js', './data/bank-tieng-viet.js', './data/lessons-toan.js', './data/lessons-tieng-viet.js', './data/lessons-khac.js', './data/bank-khac.js',
   './js/store.js', './js/ui.js', './js/questions.js', './js/app.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
